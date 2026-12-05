@@ -24,6 +24,28 @@ EventHandler::EventHandler() : hInput_(GetStdHandle(STD_INPUT_HANDLE))
     }
 }
 
+void EventHandler::RegisterCtrlHandlers() 
+{
+    auto handler = +[](DWORD ctrlType) -> int
+    {
+        for (const auto& [type, handler] : Get().ctrlHandlers)
+        {
+            if (ctrlType == type)
+            {
+                handler();
+                return TRUE;
+            }
+        }
+
+        return FALSE;
+    };
+
+    if (!SetConsoleCtrlHandler(handler, TRUE))
+    {
+        throw HR_EXCEPTION_LAST;
+    }
+}
+
 bool EventHandler::WantRegainFocus() noexcept
 {
     return std::exchange(Get().wantFocus, false);
@@ -180,5 +202,11 @@ void EventHandler::EnableRaw() noexcept { Get().rawEnabled = true; }
 void EventHandler::DisableRaw() noexcept { Get().rawEnabled = false; }
 
 bool EventHandler::RawEnabled() noexcept { return Get().rawEnabled; }
+
+void EventHandler::SetCtrlHandler(DWORD type, std::function<void(void)> handler)
+{
+    Get().ctrlHandlers[type] = std::move(handler);
+    RegisterCtrlHandlers();
+}
 
 } // namespace core

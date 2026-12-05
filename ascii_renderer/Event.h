@@ -1,13 +1,17 @@
 #pragma once
 
+#include "core\utils\utility_classes.h"
+
 #include <Windows.h>
 #include <bitset>
 #include <optional>
 #include <queue>
+#include <functional>
+#include <unordered_map>
 
 namespace core
 {
-class EventHandler
+class EventHandler : private core::utils::NonCopyable
 {
     friend class HiddenWindow;
 
@@ -32,6 +36,8 @@ public:
 
 public:
     ~EventHandler();
+
+public:
     static void ProcessConsoleEvents();
     static EventHandler& Get();
     static bool KeyIsPressed(unsigned char code) noexcept;
@@ -45,11 +51,10 @@ public:
     static void EnableRaw() noexcept;
     static void DisableRaw() noexcept;
     static bool RawEnabled() noexcept;
+    static void SetCtrlHandler(DWORD type, std::function<void(void)> handler);
 
 private:
     EventHandler();
-    EventHandler(const EventHandler&) = delete;
-    EventHandler& operator=(const EventHandler&) = delete;
 
 private:
     [[nodiscard]] static bool WantRegainFocus() noexcept;
@@ -64,6 +69,7 @@ private:
     static void OnRawDelta(int deltaX, int deltaY) noexcept;
     static void TrimRawBuffer() noexcept;
     static void TrimKeyboardBuffer() noexcept;
+    static void RegisterCtrlHandlers();
 
 private:
     bool wantFocus = false;
@@ -79,6 +85,7 @@ private:
     std::pair<int, int> consoleSize{0, 0};
     std::queue<KeyboardEvent> keyboardBuffer;
     std::queue<RawDelta> rawBuffer;
+    std::unordered_map<DWORD, std::function<void(void)>> ctrlHandlers;
 };
 
 } // namespace core

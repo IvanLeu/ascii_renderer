@@ -36,9 +36,12 @@ Application::Application()
     : camera_(renderer_.GetWidth(), renderer_.GetHeight(),
               renderer_.GetFontAspectRatio(), 45.0f, 0.1f, 100.0f)
 {
+    const auto handler = []() { std::exit(0); };
+    EventHandler::SetCtrlHandler(CTRL_CLOSE_EVENT, handler);
 }
 
-Application::~Application() {}
+Application::~Application()
+{}
 
 int Application::Run()
 {
