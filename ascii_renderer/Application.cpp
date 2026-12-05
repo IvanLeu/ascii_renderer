@@ -45,7 +45,7 @@ Application::Application()
     spheres_[1].r = 1.0f;
     spheres_[1].pos = {0.0f, -3.0f, 0.0f};
 
-    cube.pos = {-3, 0.0f, 0.0f};
+    cube_.pos = {-3, 0.0f, 0.0f};
 }
 
 Application::~Application()
@@ -150,9 +150,6 @@ void Application::Draw()
 {
     using namespace math;
 
-    const auto LightDir =
-        glm::normalize(glm::vec3{-1.0f, 1.0f, 1.0f});
-
     for (int y = 0; y < renderer_.GetHeight(); ++y)
     {
         for (int x = 0; x < renderer_.GetWidth(); ++x)
@@ -171,11 +168,11 @@ void Application::Draw()
 
                 const auto fragPos = fragPosOptional.value();
                 const auto normal = glm::normalize(fragPos - sphere.pos);
-                char shade = GetShadeCharacter(normal, LightDir);
+                char shade = GetShadeCharacter(normal, dir_light_.dir);
                 renderer_.PutChar(x, y, shade);
             }
 
-            for (const auto& triangle : cube.GetTriangles())
+            for (const auto& triangle : cube_.GetTriangles())
             {
                 float t, u, v;
                 if (triangle.Intersect(r, t, u, v))
@@ -185,7 +182,7 @@ void Application::Draw()
 
                     glm::vec3 normal = glm::normalize(glm::cross(v0v1, v0v2));
 
-                    char shade = GetShadeCharacter(normal, LightDir);
+                    char shade = GetShadeCharacter(normal, dir_light_.dir);
                     renderer_.PutChar(x, y, shade);
                 }
             }

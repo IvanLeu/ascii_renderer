@@ -155,6 +155,7 @@
     <ClInclude Include="hidden_window.h" />
     <ClInclude Include="event.h" />
     <ClInclude Include="intersectables.h" />
+    <ClInclude Include="lighting.h" />
     <ClInclude Include="renderer.h" />
   </ItemGroup>
   <ItemGroup>

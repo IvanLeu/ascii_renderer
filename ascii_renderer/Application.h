@@ -1,11 +1,12 @@
 #pragma once
 
-#include "renderer.h"
-#include "hidden_window.h"
+#include "camera.h"
 #include "core\utils\timer.h"
 #include "core\utils\utility_classes.h"
-#include "camera.h"
+#include "hidden_window.h"
 #include "intersectables.h"
+#include "lighting.h"
+#include "renderer.h"
 
 #include "geometry\cube.h"
 
@@ -32,7 +33,9 @@ private:
 	Renderer renderer_;
 	Camera camera_;
 	std::vector<Sphere> spheres_;
-    core::geometry::Cube cube;
+    core::geometry::Cube cube_;
+    light::DirectionalLight dir_light_{-1.0f, 1.0f, 1.0f};
+    light::PointLight point_light_;
 };
 
 }
