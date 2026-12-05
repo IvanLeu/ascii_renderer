@@ -142,6 +142,7 @@
   <ItemGroup>
     <ClInclude Include="application.h" />
     <ClInclude Include="camera.h" />
+    <ClInclude Include="core\math\ray.h" />
     <ClInclude Include="core\tracer\tracer_macros.h" />
     <ClInclude Include="core\tracer\trace_builder.h" />
     <ClInclude Include="core\tracer\severity.h" />
@@ -150,8 +151,10 @@
     <ClInclude Include="core\utils\exception.h" />
     <ClInclude Include="core\utils\timer.h" />
     <ClInclude Include="core\utils\utility_classes.h" />
+    <ClInclude Include="geometry\cube.h" />
     <ClInclude Include="hidden_window.h" />
     <ClInclude Include="event.h" />
+    <ClInclude Include="intersectables.h" />
     <ClInclude Include="renderer.h" />
   </ItemGroup>
   <ItemGroup>

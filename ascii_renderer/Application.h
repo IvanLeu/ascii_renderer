@@ -5,14 +5,11 @@
 #include "core\utils\timer.h"
 #include "core\utils\utility_classes.h"
 #include "camera.h"
+#include "intersectables.h"
 
-#include <glm\glm.hpp>
+#include "geometry\cube.h"
 
-struct Sphere 
-{
-	float r = 0.75f;
-	glm::vec3 pos = { 0.0f, 0.0f, 0.0f };
-};
+#include <vector>
 
 namespace core
 {
@@ -22,7 +19,7 @@ public:
 	Application();
 	~Application();
 	int Run();
-	void DrawSphere(const Sphere& sphere);
+	void Draw();
 
 private:
 	void Update_(float dt);
@@ -34,7 +31,8 @@ private:
 	HiddenWindow consoleWnd_;
 	Renderer renderer_;
 	Camera camera_;
-	Sphere sphere_;
+	std::vector<Sphere> spheres_;
+    core::geometry::Cube cube;
 };
 
 }

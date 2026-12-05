@@ -1,6 +1,7 @@
 #include "application.h"
 #include "core\tracer\tracer_macros.h"
 #include "core\utils\assert.h"
+#include "core\math\ray.h"
 #include "event.h"
 
 #include <glm\vec3.hpp>
@@ -14,14 +15,13 @@ namespace core
 namespace
 {
 
-char GetShadeCharacter(const glm::vec3& spherePos, const glm::vec3& fragPos,
+char GetShadeCharacter(const glm::vec3& normal,
                        const glm::vec3& lightDir)
 {
     static constexpr std::array shades = {
         ' ', '.', ',', ':', '-', '~', '=', '+',
         'o', '*', '#', '8', '%', 'B', 'M', '@'};
 
-    const auto normal = glm::normalize(fragPos - spherePos);
     const float intensity = glm::dot(normal, lightDir);
     const float intensityNormalized = std::clamp(intensity, 0.0f, 1.0f);
     const int index = static_cast<int>(
@@ -36,8 +36,16 @@ Application::Application()
     : camera_(renderer_.GetWidth(), renderer_.GetHeight(),
               renderer_.GetFontAspectRatio(), 45.0f, 0.1f, 100.0f)
 {
-    const auto handler = []() { std::exit(0); };
+    const auto handler = [] { std::exit(0); };
     EventHandler::SetCtrlHandler(CTRL_CLOSE_EVENT, handler);
+
+    spheres_.resize(2);
+    spheres_[0].r = 0.75f;
+    spheres_[0].pos = {0.0f, 0.0f, 0.0f};
+    spheres_[1].r = 1.0f;
+    spheres_[1].pos = {3.0f, 0.0f, 0.0f};
+
+    cube.pos = {-3, 0.0f, 0.0f};
 }
 
 Application::~Application()
@@ -138,8 +146,10 @@ void Application::Update_(float dt)
     }
 }
 
-void Application::DrawSphere(const Sphere& sphere)
+void Application::Draw()
 {
+    using namespace math;
+
     const auto LightDir =
         glm::normalize(glm::vec3{-1.0f, 1.0f, 1.0f});
 
@@ -147,33 +157,32 @@ void Application::DrawSphere(const Sphere& sphere)
     {
         for (int x = 0; x < renderer_.GetWidth(); ++x)
         {
+            Ray r;
+            r.dir = camera_.GetRayDirections()[x + y * renderer_.GetWidth()];
+            r.origin = camera_.GetPosition();
 
-            glm::vec3 dir =
-                camera_.GetRayDirections()[x + y * renderer_.GetWidth()];
-
-            glm::vec3 origin = camera_.GetPosition() - sphere.pos;
-
-            constexpr const float a = 1.0f;
-            const float b = 2.0f * glm::dot(origin, dir);
-            const float c = glm::dot(origin, origin) - sphere.r * sphere.r;
-
-            const float D = b * b - 4 * a * c;
-            if (D < 0.0f)
+            for (const auto& sphere : spheres_)
             {
-                continue;
+                const auto fragPosOptional = sphere.Intersect(r);
+                if (!fragPosOptional.has_value())
+                {
+                    continue;
+                }
+
+                const auto fragPos = fragPosOptional.value();
+                const auto normal = glm::normalize(fragPos - sphere.pos);
+                char shade = GetShadeCharacter(normal, LightDir);
+                renderer_.PutChar(x, y, shade);
             }
 
-            const float closestHitLen = (-b - std::sqrt(D)) / (2.0f * a);
-
-            if (closestHitLen <= 0.0f)
+            for (const auto& triangle : cube.GetTriangles())
             {
-                continue;
+                float t, u, v;
+                if (triangle.Intersect(r, t, u, v))
+                {
+                    renderer_.PutChar(x, y, '#');
+                }
             }
-
-            const auto closestHitVec = origin + dir * closestHitLen;
-            char shade = GetShadeCharacter(sphere.pos, closestHitVec, LightDir);
-
-            renderer_.PutChar(x, y, shade);
         }
     }
 }
@@ -182,7 +191,7 @@ void Application::ComposeFrame_()
 {
     renderer_.BeginFrame();
 
-    DrawSphere(sphere_);
+    Draw();
 
     renderer_.EndFrame();
 }
