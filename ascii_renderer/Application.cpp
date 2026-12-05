@@ -40,10 +40,10 @@ Application::Application()
     EventHandler::SetCtrlHandler(CTRL_CLOSE_EVENT, handler);
 
     spheres_.resize(2);
-    spheres_[0].r = 0.75f;
+    spheres_[0].r = 1.0f;
     spheres_[0].pos = {0.0f, 0.0f, 0.0f};
     spheres_[1].r = 1.0f;
-    spheres_[1].pos = {3.0f, 0.0f, 0.0f};
+    spheres_[1].pos = {0.0f, -3.0f, 0.0f};
 
     cube.pos = {-3, 0.0f, 0.0f};
 }
@@ -180,7 +180,13 @@ void Application::Draw()
                 float t, u, v;
                 if (triangle.Intersect(r, t, u, v))
                 {
-                    renderer_.PutChar(x, y, '#');
+                    glm::vec3 v0v1 = triangle.v1 - triangle.v0;
+                    glm::vec3 v0v2 = triangle.v2 - triangle.v0;
+
+                    glm::vec3 normal = glm::normalize(glm::cross(v0v1, v0v2));
+
+                    char shade = GetShadeCharacter(normal, LightDir);
+                    renderer_.PutChar(x, y, shade);
                 }
             }
         }
