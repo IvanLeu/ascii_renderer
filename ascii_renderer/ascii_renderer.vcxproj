@@ -142,6 +142,8 @@
   <ItemGroup>
     <ClInclude Include="application.h" />
     <ClInclude Include="camera.h" />
+    <ClInclude Include="color.h" />
+    <ClInclude Include="core\io\obj_parser.h" />
     <ClInclude Include="core\math\ray.h" />
     <ClInclude Include="core\tracer\tracer_macros.h" />
     <ClInclude Include="core\tracer\trace_builder.h" />

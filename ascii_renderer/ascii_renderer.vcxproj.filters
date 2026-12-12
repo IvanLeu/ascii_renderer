@@ -95,6 +95,12 @@
     <ClInclude Include="lighting.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="core\io\obj_parser.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="color.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include=".clang-format" />

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core\math\ray.h"
+#include "color.h"
 
 #include <glm\glm.hpp>
 
@@ -39,6 +40,7 @@ struct Sphere
 
     float r = 0.75f;
     glm::vec3 pos = {0.0f, 0.0f, 0.0f};
+    Color color = colors::White;
 };
 
 struct Triangle

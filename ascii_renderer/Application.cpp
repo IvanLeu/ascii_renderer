@@ -42,8 +42,10 @@ Application::Application()
     spheres_.resize(2);
     spheres_[0].r = 1.0f;
     spheres_[0].pos = {0.0f, 0.0f, 0.0f};
+    spheres_[0].color = {.r = 255, .g = 0, .b = 0};
     spheres_[1].r = 1.0f;
     spheres_[1].pos = {0.0f, -3.0f, 0.0f};
+    spheres_[1].color = {.r = 128, .g = 0, .b = 128};
 
     cube_.pos = {-3, 0.0f, 0.0f};
 }
@@ -169,7 +171,7 @@ void Application::Draw()
                 const auto fragPos = fragPosOptional.value();
                 const auto normal = glm::normalize(fragPos - sphere.pos);
                 char shade = GetShadeCharacter(normal, dir_light_.dir);
-                renderer_.PutChar(x, y, shade);
+                renderer_.PutChar(x, y, shade, sphere.color);
             }
 
             for (const auto& triangle : cube_.GetTriangles())
