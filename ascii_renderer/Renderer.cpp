@@ -3,6 +3,7 @@
 
 #include <assert.h>
 #include <string_view>
+#include <format>
 
 namespace core
 {
@@ -156,8 +157,8 @@ void Renderer::ResizeFrameBuffer()
 
 size_t Renderer::FillFrameBuffer() 
 {
-    std::string_view ResetCursorCode = "\x1b[H";  
-    std::string_view ResetColorCode = "\x1b[0m"; 
+    constexpr std::string_view ResetCursorCode = "\x1b[H";  
+    constexpr std::string_view ResetColorCode = "\x1b[0m"; 
 
     frameBuffer_.append_range(ResetCursorCode);
 
@@ -165,14 +166,12 @@ size_t Renderer::FillFrameBuffer()
     {
         if (i == 0 || cellBuffer_[i - 1].col != cellBuffer_[i].col)
         {
-            const auto cur = cellBuffer_[i];
-            const auto coloredChar = ToANSIForeground(cur.col) + cur.c; 
-            frameBuffer_.append_range(coloredChar);
+            const auto& cur = cellBuffer_[i];
+            std::format_to(std::back_inserter(frameBuffer_),
+                           "\x1b[38;2;{};{};{}m", cur.col.r, cur.col.g,
+                           cur.col.b);
         }
-        else
-        {
-            frameBuffer_.push_back(cellBuffer_[i].c);
-        }
+        frameBuffer_.push_back(cellBuffer_[i].c);
     }
 
     frameBuffer_.append_range(ResetColorCode);

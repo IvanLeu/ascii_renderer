@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <string>
-#include <format>
 
 namespace core
 {
@@ -15,11 +14,6 @@ struct Color
 
     bool operator==(const Color&) const = default;
 };
-
-inline std::string ToANSIForeground(Color c)
-{
-    return std::format("\x1b[38;2;{};{};{}m", c.r, c.g, c.b);
-}
 
 namespace colors
 {
