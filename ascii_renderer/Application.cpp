@@ -34,20 +34,21 @@ char GetShadeCharacter(const glm::vec3& normal,
 
 Application::Application()
     : camera_(renderer_.GetWidth(), renderer_.GetHeight(),
-              renderer_.GetFontAspectRatio(), 45.0f, 0.1f, 100.0f)
+              renderer_.GetFontAspectRatio(), 45.0f, 0.1f, 100.0f),
+      depth_buffer_(renderer_.GetWidth(), renderer_.GetHeight())
 {
     const auto handler = [] { std::exit(0); };
     EventHandler::SetCtrlHandler(CTRL_CLOSE_EVENT, handler);
 
     spheres_.resize(2);
     spheres_[0].r = 1.0f;
-    spheres_[0].pos = {0.0f, 0.0f, 0.0f};
+    spheres_[0].pos = {0.0f, 0.0f, -2.0f};
     spheres_[0].color = {.r = 255, .g = 0, .b = 0};
     spheres_[1].r = 1.0f;
-    spheres_[1].pos = {0.0f, -3.0f, 0.0f};
+    spheres_[1].pos = {0.0f, -3.0f, -2.0f};
     spheres_[1].color = {.r = 128, .g = 0, .b = 128};
 
-    cube_.pos = {-3, 0.0f, 0.0f};
+    cube_.pos = {-3, 0.0f, -2.0f};
 
     mesh = io::obj::ParseObj("assets\\snowman\\lowpoly_snowman.obj");
 }
@@ -84,6 +85,7 @@ void Application::Update_(float dt)
     if (width != 0 && height != 0)
     {
         renderer_.Resize(width, height);
+        depth_buffer_.Resize(width, height);
         camera_.Resize(width, height, renderer_.GetAspectRatio());
     }
 
@@ -162,44 +164,50 @@ void Application::Draw()
             r.dir = camera_.GetRayDirections()[x + y * renderer_.GetWidth()];
             r.origin = camera_.GetPosition();
 
-            //for (const auto& sphere : spheres_)
-            //{
-            //    const auto fragPosOptional = sphere.Intersect(r);
-            //    if (!fragPosOptional.has_value())
-            //    {
-            //        continue;
-            //    }
+            for (const auto& sphere : spheres_)
+            {
+                const auto hitOptional = sphere.Intersect(r);
+                if (!hitOptional.has_value())
+                {
+                    continue;
+                }
 
-            //    const auto fragPos = fragPosOptional.value();
-            //    const auto normal = glm::normalize(fragPos - sphere.pos);
-            //    char shade = GetShadeCharacter(normal, dir_light_.dir);
-            //    renderer_.PutChar(x, y, shade, sphere.color);
-            //}
+                const auto [hitVec, hitLen] = hitOptional.value();
+                if (!depth_buffer_.DepthTest(x, y, hitLen))
+                    continue;
 
-            //for (const auto& triangle : cube_.GetTriangles())
-            //{
-            //    float t, u, v;
-            //    if (triangle.Intersect(r, t, u, v))
-            //    {
-            //        glm::vec3 v0v1 = triangle.v1 - triangle.v0;
-            //        glm::vec3 v0v2 = triangle.v2 - triangle.v0;
+                const auto normal = glm::normalize(hitVec - sphere.pos);
+                char shade = GetShadeCharacter(normal, dir_light_.dir);
+                renderer_.PutChar(x, y, shade, sphere.color);
+            }
 
-            //        glm::vec3 normal = glm::normalize(glm::cross(v0v1, v0v2));
+            for (const auto& triangle : cube_.GetTriangles())
+            {
+                float t, u, v;
+                if (triangle.Intersect(r, t, u, v))
+                {
+                    if (!depth_buffer_.DepthTest(x, y, t))
+                        continue;
 
-            //        char shade = GetShadeCharacter(normal, dir_light_.dir);
-            //        renderer_.PutChar(x, y, shade);
-            //    }
-            //}
+                    glm::vec3 v0v1 = triangle.v1 - triangle.v0;
+                    glm::vec3 v0v2 = triangle.v2 - triangle.v0;
+
+                    glm::vec3 normal = glm::normalize(glm::cross(v0v1, v0v2));
+
+                    char shade = GetShadeCharacter(normal, dir_light_.dir);
+                    renderer_.PutChar(x, y, shade);
+                }
+            }
 
             std::vector<Triangle> triangles;
             for (const auto& group : mesh.groups)
             {
-                for (size_t i = 0ull; i < group.faces.size(); i += 3)
+                for (size_t i = 0ull; i < group.face_vertices.size(); i += 3)
                 {
                     Triangle t;
-                    t.v0 = mesh.vertices[group.faces[i].v_index];
-                    t.v1 = mesh.vertices[group.faces[i + 1].v_index];
-                    t.v2 = mesh.vertices[group.faces[i + 2].v_index];
+                    t.v0 = mesh.vertices[group.face_vertices[i].v_index];
+                    t.v1 = mesh.vertices[group.face_vertices[i + 1].v_index];
+                    t.v2 = mesh.vertices[group.face_vertices[i + 2].v_index];
 
                     t.v0.y = -t.v0.y;
                     t.v1.y = -t.v1.y;
@@ -214,6 +222,9 @@ void Application::Draw()
                  float t, u, v;
                  if (triangle.Intersect(r, t, u, v))
                  {
+                     if (!depth_buffer_.DepthTest(x, y, t))
+                         continue;
+
                      glm::vec3 v0v1 = triangle.v1 - triangle.v0;
                      glm::vec3 v0v2 = triangle.v2 - triangle.v0;
 
@@ -229,6 +240,7 @@ void Application::Draw()
 
 void Application::ComposeFrame_()
 {
+    depth_buffer_.Clear();
     renderer_.BeginFrame();
 
     Draw();

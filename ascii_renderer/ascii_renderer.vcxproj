@@ -134,6 +134,7 @@
     <ClCompile Include="core\tracer\tracer.cpp" />
     <ClCompile Include="core\utils\exception.cpp" />
     <ClCompile Include="core\utils\timer.cpp" />
+    <ClCompile Include="depth_buffer.cpp" />
     <ClCompile Include="hidden_window.cpp" />
     <ClCompile Include="event.cpp" />
     <ClCompile Include="main.cpp" />
@@ -143,6 +144,8 @@
     <ClInclude Include="application.h" />
     <ClInclude Include="camera.h" />
     <ClInclude Include="color.h" />
+    <ClInclude Include="depth_buffer.h" />
+    <ClInclude Include="core\io\material.h" />
     <ClInclude Include="core\io\obj_parser.h" />
     <ClInclude Include="core\math\ray.h" />
     <ClInclude Include="core\tracer\tracer_macros.h" />

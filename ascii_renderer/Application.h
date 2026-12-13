@@ -7,6 +7,7 @@
 #include "intersectables.h"
 #include "lighting.h"
 #include "renderer.h"
+#include "depth_buffer.h"
 
 #include "core\io\obj_parser.h"
 
@@ -33,6 +34,7 @@ private:
 	utils::Timer timer_;
 	HiddenWindow consoleWnd_;
 	Renderer renderer_;
+    DepthBuffer depth_buffer_;
 	Camera camera_;
 	std::vector<Sphere> spheres_;
     core::geometry::Cube cube_;

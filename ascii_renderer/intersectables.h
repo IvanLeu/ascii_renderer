@@ -13,7 +13,13 @@ namespace core
 
 struct Sphere
 {
-    std::optional<glm::vec3> Intersect(const math::Ray& ray) const
+    struct SphereHitResult
+    {
+        glm::vec3 hitVec;
+        float hitLen;
+    };
+
+    std::optional<SphereHitResult> Intersect(const math::Ray& ray) const
     {
         glm::vec3 origin = ray.origin - pos;
 
@@ -35,7 +41,9 @@ struct Sphere
 
         const auto closestHitVec = origin + ray.dir * closestHitLen;
 
-        return closestHitVec;
+        SphereHitResult hit{.hitVec = closestHitVec, .hitLen = closestHitLen};
+
+        return hit;
     }
 
     float r = 0.75f;

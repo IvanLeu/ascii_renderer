@@ -15,7 +15,7 @@
 namespace core::io::obj
 {
 
-struct Face
+struct FaceVertex
 {
     size_t v_index{};
     size_t tc_index{};
@@ -24,7 +24,7 @@ struct Face
 
 struct Group
 {
-    std::vector<Face> faces;
+    std::vector<FaceVertex> face_vertices;
     std::string name;
 };
 
@@ -37,7 +37,7 @@ struct MeshData
     std::string material_file;
 };
 
-inline void ParseFace(const std::string& token, Face& face)
+inline void ParseFace(const std::string& token, FaceVertex& face)
 {
     std::istringstream stream(token);
     std::string part;
@@ -63,9 +63,9 @@ inline void ProcessFace(const std::vector<std::string>& tokens, Group& group)
 
     for (const auto& token : tokens)
     {
-        Face face;
+        FaceVertex face;
         ParseFace(token, face);
-        group.faces.push_back(face);
+        group.face_vertices.push_back(face);
     }
 }
 
@@ -96,7 +96,7 @@ inline MeshData ParseObj(const std::filesystem::path& file_path)
             
             // If we see a vertex, but current group is not empty
             // that means that new group started implicitly
-            if (!current_group->faces.empty())
+            if (!current_group->face_vertices.empty())
             {
                 data.groups.emplace_back();
                 current_group = &data.groups.back();
@@ -126,7 +126,7 @@ inline MeshData ParseObj(const std::filesystem::path& file_path)
         }
         else if (type == "g")
         {
-            if (!current_group->faces.empty())
+            if (!current_group->face_vertices.empty())
             {
                 data.groups.emplace_back();
                 current_group = &data.groups.back();
