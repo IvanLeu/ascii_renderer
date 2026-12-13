@@ -40,6 +40,8 @@ Application::Application()
     const auto handler = [] { std::exit(0); };
     EventHandler::SetCtrlHandler(CTRL_CLOSE_EVENT, handler);
 
+    camera_.SetPosition(glm::vec3{0.0f, -2.0f, 4.0f});
+
     spheres_.resize(2);
     spheres_[0].r = 1.0f;
     spheres_[0].pos = {0.0f, 0.0f, -2.0f};

@@ -17,6 +17,7 @@ public:
     void Resize(int width, int height, float aspectRatio) noexcept;
     void SetMoveSpeed(float speed) noexcept;
     void SetRotationSpeed(float speed) noexcept;
+    void SetPosition(const glm::vec3& pos) noexcept;
     const glm::vec3& GetPosition() const noexcept;
     const glm::vec3& GetDirection() const noexcept;
     const glm::mat4& GetProjection() const noexcept;
@@ -31,7 +32,7 @@ private:
     void RecalculateRayDirections() noexcept;
 
 private:
-    bool moved = false;
+    bool moved_ = false;
     int width_ = 0;
     int height_ = 0;
     float moveSpeed_ = 5.0f;

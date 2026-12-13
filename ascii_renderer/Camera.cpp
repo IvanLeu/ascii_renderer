@@ -45,7 +45,7 @@ void Camera::Move(float dt, glm::vec3 dir) noexcept
         position_ += forwardDir_ * dt * dir.z;
     }
 
-    moved = true;
+    moved_ = true;
 }
 
 void Camera::Rotate(float dt, float deltaX, float deltaY) noexcept
@@ -64,17 +64,17 @@ void Camera::Rotate(float dt, float deltaX, float deltaY) noexcept
 
         rightDir_ = glm::normalize(glm::cross(forwardDir_, upDir));
 
-        moved = true;
+        moved_ = true;
     }
 }
 
 void Camera::Update() noexcept
 {
-    if (moved)
+    if (moved_)
     {
         RecalculateView();
         RecalculateRayDirections();
-        moved = false;
+        moved_ = false;
     }
 }
 
@@ -95,6 +95,12 @@ void Camera::Resize(int width, int height, float aspectRatio) noexcept
 void Camera::SetMoveSpeed(float speed) noexcept { moveSpeed_ = speed; }
 
 void Camera::SetRotationSpeed(float speed) noexcept { rotationSpeed_ = speed; }
+
+void Camera::SetPosition(const glm::vec3& pos) noexcept 
+{
+    position_ = pos;
+    moved_ = true;
+}
 
 const glm::vec3& Camera::GetPosition() const noexcept { return position_; }
 
