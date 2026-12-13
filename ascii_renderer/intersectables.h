@@ -60,7 +60,8 @@ struct Triangle
         glm::vec3 p = glm::cross(ray.dir, v0v2);
         const float det = glm::dot(v0v1, p);
 
-        if (det < std::numeric_limits<float>::epsilon())
+        if (det < std::numeric_limits<float>::epsilon() &&
+            det > -std::numeric_limits<float>::epsilon())
         {
             return false;
         }
