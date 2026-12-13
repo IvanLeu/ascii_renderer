@@ -48,6 +48,8 @@ Application::Application()
     spheres_[1].color = {.r = 128, .g = 0, .b = 128};
 
     cube_.pos = {-3, 0.0f, 0.0f};
+
+    mesh = io::obj::ParseObj("assets\\snowman\\lowpoly_snowman.obj");
 }
 
 Application::~Application()
@@ -160,27 +162,60 @@ void Application::Draw()
             r.dir = camera_.GetRayDirections()[x + y * renderer_.GetWidth()];
             r.origin = camera_.GetPosition();
 
-            for (const auto& sphere : spheres_)
-            {
-                const auto fragPosOptional = sphere.Intersect(r);
-                if (!fragPosOptional.has_value())
-                {
-                    continue;
-                }
+            //for (const auto& sphere : spheres_)
+            //{
+            //    const auto fragPosOptional = sphere.Intersect(r);
+            //    if (!fragPosOptional.has_value())
+            //    {
+            //        continue;
+            //    }
 
-                const auto fragPos = fragPosOptional.value();
-                const auto normal = glm::normalize(fragPos - sphere.pos);
-                char shade = GetShadeCharacter(normal, dir_light_.dir);
-                renderer_.PutChar(x, y, shade, sphere.color);
+            //    const auto fragPos = fragPosOptional.value();
+            //    const auto normal = glm::normalize(fragPos - sphere.pos);
+            //    char shade = GetShadeCharacter(normal, dir_light_.dir);
+            //    renderer_.PutChar(x, y, shade, sphere.color);
+            //}
+
+            //for (const auto& triangle : cube_.GetTriangles())
+            //{
+            //    float t, u, v;
+            //    if (triangle.Intersect(r, t, u, v))
+            //    {
+            //        glm::vec3 v0v1 = triangle.v1 - triangle.v0;
+            //        glm::vec3 v0v2 = triangle.v2 - triangle.v0;
+
+            //        glm::vec3 normal = glm::normalize(glm::cross(v0v1, v0v2));
+
+            //        char shade = GetShadeCharacter(normal, dir_light_.dir);
+            //        renderer_.PutChar(x, y, shade);
+            //    }
+            //}
+
+            std::vector<Triangle> triangles;
+            for (const auto& group : mesh.groups)
+            {
+                for (size_t i = 0ull; i < group.faces.size(); i += 3)
+                {
+                    Triangle t;
+                    t.v0 = mesh.vertices[group.faces[i].v_index];
+                    t.v1 = mesh.vertices[group.faces[i + 1].v_index];
+                    t.v2 = mesh.vertices[group.faces[i + 2].v_index];
+
+                    t.v0.y = -t.v0.y;
+                    t.v1.y = -t.v1.y;
+                    t.v2.y = -t.v2.y;
+
+                    triangles.push_back(t);
+                }
             }
 
-            for (const auto& triangle : cube_.GetTriangles())
+            for (const auto& triangle : triangles)
             {
-                float t, u, v;
-                if (triangle.Intersect(r, t, u, v))
-                {
-                    glm::vec3 v0v1 = triangle.v1 - triangle.v0;
-                    glm::vec3 v0v2 = triangle.v2 - triangle.v0;
+                 float t, u, v;
+                 if (triangle.Intersect(r, t, u, v))
+                 {
+                     glm::vec3 v0v1 = triangle.v1 - triangle.v0;
+                     glm::vec3 v0v2 = triangle.v2 - triangle.v0;
 
                     glm::vec3 normal = glm::normalize(glm::cross(v0v1, v0v2));
 

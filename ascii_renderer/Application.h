@@ -8,6 +8,8 @@
 #include "lighting.h"
 #include "renderer.h"
 
+#include "core\io\obj_parser.h"
+
 #include "geometry\cube.h"
 
 #include <vector>
@@ -36,6 +38,8 @@ private:
     core::geometry::Cube cube_;
     light::DirectionalLight dir_light_{-1.0f, 1.0f, 1.0f};
     light::PointLight point_light_;
+
+	io::obj::MeshData mesh;
 };
 
 }
