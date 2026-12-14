@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -17,17 +18,17 @@
 namespace core::io::obj
 {
 
-struct FaceVertex
+struct Face
 {
-    size_t v_index{};
-    size_t tc_index{};
-    size_t n_index{};
+    std::array<size_t, 3> v_indices{};
+    std::array<size_t, 3> tc_indices{};
+    std::array<size_t, 3> n_indices{};
     io::mtl::Material* material = nullptr;
 };
 
 struct Group
 {
-    std::vector<FaceVertex> face_vertices;
+    std::vector<Face> faces;
     std::string name;
 };
 
@@ -40,23 +41,23 @@ struct MeshData
     std::unordered_map<std::string, io::mtl::Material> materials;
 };
 
-inline void ParseFace(const std::string& token, FaceVertex& face)
+inline void ParseFaceVertex(const std::string& token, Face& face, size_t i)
 {
     std::istringstream stream(token);
     std::string part;
 
     std::getline(stream, part, '/');
     assert(!part.empty());
-    face.v_index = std::stoi(part) - 1;
+    face.v_indices[i] = std::stoi(part) - 1;
 
     if (std::getline(stream, part, '/') && !part.empty())
     {
-        face.tc_index = std::stoi(part) - 1;
+        face.tc_indices[i] = std::stoi(part) - 1;
     }
 
     if (std::getline(stream, part, '/') && !part.empty())
     {
-        face.n_index = std::stoi(part) - 1;
+        face.n_indices[i] = std::stoi(part) - 1;
     }
 }
 
@@ -64,13 +65,14 @@ inline void ProcessFace(const std::vector<std::string>& tokens, Group& group, io
 {
     ASSERT(tokens.size() == 3);
 
-    for (const auto& token : tokens)
+    Face face;
+    face.material = material;
+    for (auto i = 0u; i < tokens.size(); ++i)
     {
-        FaceVertex face;
-        face.material = material;
-        ParseFace(token, face);
-        group.face_vertices.push_back(face);
+        const auto& token = tokens[i];
+        ParseFaceVertex(token, face, i);
     }
+    group.faces.push_back(face);
 }
 
 inline MeshData ParseObj(const std::filesystem::path& file_path)
@@ -104,7 +106,7 @@ inline MeshData ParseObj(const std::filesystem::path& file_path)
             
             // If we see a vertex, but current group is not empty
             // that means that new group started implicitly
-            if (!current_group->face_vertices.empty())
+            if (!current_group->faces.empty())
             {
                 data.groups.emplace_back();
                 current_group = &data.groups.back();
@@ -134,7 +136,7 @@ inline MeshData ParseObj(const std::filesystem::path& file_path)
         }
         else if (type == "g")
         {
-            if (!current_group->face_vertices.empty())
+            if (!current_group->faces.empty())
             {
                 data.groups.emplace_back();
                 current_group = &data.groups.back();
@@ -155,6 +157,12 @@ inline MeshData ParseObj(const std::filesystem::path& file_path)
             std::string mtl_name;
             ss >> mtl_name;
 
+            if (mtl_name == "off")
+            {
+                current_material = nullptr;
+                continue;
+            }
+
             ASSERT(data.materials.contains(mtl_name));
 
             current_material = &data.materials[mtl_name];
@@ -162,6 +170,13 @@ inline MeshData ParseObj(const std::filesystem::path& file_path)
     }
 
     ASSERT(data.vertices.size() % 3 == 0);
+
+    // TODO: maybe remove later
+    // trasform vertices so they meet engine requirements
+    for (auto& v : data.vertices)
+    {
+        v.y = -v.y;
+    }
 
     return data;
 }

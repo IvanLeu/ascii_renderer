@@ -202,53 +202,45 @@ void Application::Draw()
                 }
             }
 
-            struct MeshTriangle
-            {
-                Triangle t;
-                io::mtl::Material* mtl = nullptr;
-            };
-
-            std::vector<MeshTriangle> triangles;
             for (const auto& group : mesh.groups)
             {
-                for (size_t i = 0ull; i < group.face_vertices.size(); i += 3)
+                for (const auto& face : group.faces)
                 {
-                    MeshTriangle mt;
-                    mt.t.v0 = mesh.vertices[group.face_vertices[i].v_index];
-                    mt.t.v1 = mesh.vertices[group.face_vertices[i + 1].v_index];
-                    mt.t.v2 = mesh.vertices[group.face_vertices[i + 2].v_index];
+                    Triangle triangle;
+                    triangle.v0 = mesh.vertices[face.v_indices[0]];
+                    triangle.v1 = mesh.vertices[face.v_indices[1]];
+                    triangle.v2 = mesh.vertices[face.v_indices[2]];
 
-                    mt.t.v0.y = -mt.t.v0.y;
-                    mt.t.v1.y = -mt.t.v1.y;
-                    mt.t.v2.y = -mt.t.v2.y;
+                    const auto& mtl = face.material;
 
-                    mt.mtl = group.face_vertices[i].material;
+                    float t, u, v;
+                    if (triangle.Intersect(r, t, u, v))
+                    {
+                        if (!depth_buffer_.DepthTest(x, y, t))
+                            continue;
 
-                    triangles.push_back(mt);
-                }
-            }
+                        if (t < 0.0f)
+                            continue;
 
-            for (const auto& [triangle, mtl] : triangles)
-            {
-                float t, u, v;
-                if (triangle.Intersect(r, t, u, v))
-                {
-                    if (!depth_buffer_.DepthTest(x, y, t))
-                        continue;
+                        // glm::vec3 v0v1 = triangle.v1 - triangle.v0;
+                        // glm::vec3 v0v2 = triangle.v2 - triangle.v0;
 
-                    //glm::vec3 v0v1 = triangle.v1 - triangle.v0;
-                    //glm::vec3 v0v2 = triangle.v2 - triangle.v0;
+                        // glm::vec3 normal = glm::normalize(glm::cross(v0v1,
+                        // v0v2));
 
-                    //glm::vec3 normal = glm::normalize(glm::cross(v0v1, v0v2));
+                        // char shade = GetShadeCharacter(normal,
+                        // dir_light_.dir);
 
-                    //char shade = GetShadeCharacter(normal, dir_light_.dir);
+                        Color c;
+                        c.r =
+                            static_cast<std::uint8_t>(255.0f * mtl->diffuse.r);
+                        c.g =
+                            static_cast<std::uint8_t>(255.0f * mtl->diffuse.g);
+                        c.b =
+                            static_cast<std::uint8_t>(255.0f * mtl->diffuse.b);
 
-                    Color c;
-                    c.r = static_cast<std::uint8_t>(255.0f * mtl->diffuse.r);
-                    c.g = static_cast<std::uint8_t>(255.0f * mtl->diffuse.g);
-                    c.b = static_cast<std::uint8_t>(255.0f * mtl->diffuse.b);
-
-                    renderer_.PutChar(x, y, '@', c);
+                        renderer_.PutChar(x, y, '@', c);
+                    }
                 }
             }
         }
